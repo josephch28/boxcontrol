@@ -8,6 +8,8 @@ const Membresia = require('./Membresia');
 const Pago = require('./Pago');
 const Asistencia = require('./Asistencia');
 const ContenidoIA = require('./ContenidoIA');
+const DispositivoPush = require('./DispositivoPush');
+const Notificacion = require('./Notificacion');
 
 // Asociaciones de Usuario y Rol
 Rol.hasMany(Usuario, { foreignKey: 'rol_id', as: 'usuarios' });
@@ -59,6 +61,13 @@ Asistencia.belongsTo(Sucursal, { foreignKey: 'sucursal_id', as: 'sucursal' });
 Usuario.hasMany(ContenidoIA, { foreignKey: 'creado_por', as: 'contenidosCreados' });
 ContenidoIA.belongsTo(Usuario, { foreignKey: 'creado_por', as: 'autor' });
 
+// Asociaciones de notificaciones push
+Usuario.hasMany(DispositivoPush, { foreignKey: 'usuario_id', as: 'dispositivos', onDelete: 'CASCADE' });
+DispositivoPush.belongsTo(Usuario, { foreignKey: 'usuario_id', as: 'usuario' });
+
+Usuario.hasMany(Notificacion, { foreignKey: 'usuario_id', as: 'notificaciones', onDelete: 'CASCADE' });
+Notificacion.belongsTo(Usuario, { foreignKey: 'usuario_id', as: 'usuario' });
+
 module.exports = {
   sequelize,
   Rol,
@@ -70,4 +79,6 @@ module.exports = {
   Pago,
   Asistencia,
   ContenidoIA,
+  DispositivoPush,
+  Notificacion,
 };

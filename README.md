@@ -49,6 +49,7 @@ Tradicionalmente, la administración de academias y clubes de boxeo se realiza e
 | :--- | :--- |
 | **Frontend Web** | React 18, Vite, Tailwind CSS, Lucide React Icons, Axios, jsPDF, AutoTable |
 | **Backend API** | Node.js, Express, Sequelize ORM, JWT (`jsonwebtoken`), `bcryptjs`, CORS |
+| **App Móvil** | React Native (Expo), TypeScript, Expo Router, TanStack Query, expo-camera, expo-notifications, react-native-qrcode-svg |
 | **Base de Datos** | MySQL 8.0 (XAMPP / phpMyAdmin), 9 tablas normalizadas |
 | **Documentación API** | Swagger UI (`swagger-ui-express`, `swagger-jsdoc`) con OpenAPI 3.0 |
 | **Herramientas de Soporte** | Git, GitHub, Scripts BAT de inicio rápido |
@@ -81,6 +82,7 @@ boxcontrol/
 │   │   ├── App.jsx             # Enrutador principal de vistas y guardas de navegación
 │   │   └── index.css           # Estilos globales y paleta de colores institucional
 │   └── package.json
+├── mobile-app/                 # App del socio y control de ingreso (React Native + Expo + TypeScript)
 ├── database/
 │   └── boxcontrol_db.sql       # Script SQL completo de estructura y datos iniciales
 ├── docs/                       # Documentación formal de la asignatura
@@ -125,6 +127,14 @@ npm install
 npm run dev        # Iniciar aplicación en http://localhost:5173
 ```
 
+### 5. Iniciar la App Móvil (Expo)
+```bash
+cd mobile-app
+npm install
+npm start          # Escanea el QR con Expo Go (misma red Wi-Fi)
+```
+Detalles, arquitectura y cuentas de socio en [`mobile-app/README.md`](./mobile-app/README.md). También puedes usar `iniciar_movil.bat`.
+
 > 💡 **Tip:** En Windows puedes hacer doble clic sobre el archivo `iniciar_todo.bat` en la raíz para arrancar ambos servicios automáticamente.
 
 ---
@@ -136,6 +146,7 @@ npm run dev        # Iniciar aplicación en http://localhost:5173
 | **Administrador General** | `admin@boxcontrol.com` | `Admin123*` | Sede Norte | Acceso global a todas las sedes y configuración |
 | **Recepcionista Norte** | `recepcion.norte@boxcontrol.com` | `Recep123*` | Sede Norte | Operación fija a Sede Norte (Sin configuración) |
 | **Recepcionista Sur** | `recepcion.sur@boxcontrol.com` | `Recep123*` | Sede Sur | Operación fija a Sede Sur (Sin configuración) |
+| **Socio (App Móvil)** | `marco.rivera@mail.com` | `Socio123*` | Sede Norte | Carnet QR, rutinas, historial y pagos |
 
 ---
 

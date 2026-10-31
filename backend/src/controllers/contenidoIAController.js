@@ -1,4 +1,5 @@
 const { ContenidoIA, Usuario } = require('../models');
+const { notificarATodosLosSocios } = require('../services/notificacionService');
 
 // Función generadora de contenido de boxeo experto (IA Boxing Engine)
 const generarContenidoInteligente = ({ tipo, nivel, duracion, foco, instrucciones }) => {
@@ -293,7 +294,20 @@ const cambiarEstadoContenido = async (req, res) => {
       });
     }
 
+    const yaPublicado = contenido.estado === 'PUBLICADO';
     await contenido.update({ estado });
+
+    // Avisar a los socios sin bloquear la respuesta al administrador
+    if (estado === 'PUBLICADO' && !yaPublicado) {
+      const etiqueta = contenido.tipo === 'RUTINA' ? 'rutina' : 'plan de alimentación';
+      notificarATodosLosSocios({
+        tipo: 'CONTENIDO',
+        referenciaId: contenido.id,
+        titulo: 'GUANTE DORADO',
+        mensaje: `Nueva ${etiqueta} disponible: ${contenido.titulo}`,
+        data: { contenidoId: contenido.id },
+      }).catch((error) => console.error('Error al notificar nuevo contenido:', error.message));
+    }
 
     const accionMsg = estado === 'PUBLICADO'
       ? 'Contenido aprobado y publicado en la App Móvil con éxito.'

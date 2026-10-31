@@ -133,6 +133,30 @@ CREATE TABLE IF NOT EXISTS `contenidos_ia` (
   FOREIGN KEY (`creado_por`) REFERENCES `usuarios`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
+-- 10. Dispositivos para notificaciones push de la app móvil (RF-M05)
+CREATE TABLE IF NOT EXISTS `dispositivos_push` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `usuario_id` INT NOT NULL,
+  `token` VARCHAR(255) NOT NULL UNIQUE,
+  `plataforma` ENUM('ANDROID', 'IOS', 'OTRO') DEFAULT 'OTRO',
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (`usuario_id`) REFERENCES `usuarios`(`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
+-- 11. Bitácora de notificaciones enviadas (evita avisos duplicados)
+CREATE TABLE IF NOT EXISTS `notificaciones` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `usuario_id` INT NOT NULL,
+  `tipo` ENUM('VENCIMIENTO', 'CONTENIDO') NOT NULL,
+  `referencia_id` INT NOT NULL,
+  `titulo` VARCHAR(150) NOT NULL,
+  `mensaje` VARCHAR(255) NOT NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY `uq_notificacion_destino` (`usuario_id`, `tipo`, `referencia_id`),
+  FOREIGN KEY (`usuario_id`) REFERENCES `usuarios`(`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
 -- =============================================================
 -- SEEDERS INICIALES (DATOS DE PRUEBA Y ARRANQUE)
 -- =============================================================

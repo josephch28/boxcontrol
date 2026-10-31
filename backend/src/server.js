@@ -14,6 +14,8 @@ const dashboardRoutes = require('./routes/dashboardRoutes');
 const reporteRoutes = require('./routes/reporteRoutes');
 const contenidoIARoutes = require('./routes/contenidoIARoutes');
 const asistenciaRoutes = require('./routes/asistenciaRoutes');
+const movilRoutes = require('./routes/movilRoutes');
+const { iniciarJobVencimientos } = require('./services/vencimientoJob');
 
 const swaggerUi = require('swagger-ui-express');
 const swaggerDocs = require('./docs/swagger');
@@ -40,6 +42,7 @@ app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/reportes', reporteRoutes);
 app.use('/api/contenido-ia', contenidoIARoutes);
 app.use('/api/asistencias', asistenciaRoutes);
+app.use('/api/movil', movilRoutes);
 
 // Endpoint de verificación de estado (Healthcheck)
 app.get('/api/health', (req, res) => {
@@ -61,6 +64,7 @@ app.get('/api/health', (req, res) => {
       'reportes',
       'contenido-ia',
       'asistencias',
+      'movil',
     ],
   });
 });
@@ -121,7 +125,11 @@ async function startServer() {
     await sequelize.authenticate();
     console.log('✓ Conexión establecida exitosamente con MySQL (boxcontrol_db).');
 
-    app.listen(PORT, () => {
+    // Crea únicamente las tablas faltantes (ej. dispositivos_push); no altera las existentes.
+    await sequelize.sync();
+    iniciarJobVencimientos();
+
+    app.listen(PORT, '0.0.0.0', () => {
       console.log(`\n==================================================`);
       console.log(`🥊 SERVIDOR BOXCONTROL INICIADO CON ÉXITO`);
       console.log(`==================================================`);

@@ -70,6 +70,17 @@ const esAdminORecepcionista = (req, res, next) => {
   next();
 };
 
+// Middleware para el socio (cliente) autenticado desde la app móvil
+const esCliente = (req, res, next) => {
+  if (req.usuario?.rol?.nombre !== 'CLIENTE') {
+    return res.status(403).json({
+      success: false,
+      message: 'Acceso denegado. Este recurso es exclusivo de los socios.',
+    });
+  }
+  next();
+};
+
 // Middleware para forzar la sucursal del recepcionista si no es admin (Multi-tenant sucursal scoping)
 const restringirSucursalRecepcionista = (req, res, next) => {
   if (req.usuario && req.usuario.rol?.nombre === 'RECEPCIONISTA') {
@@ -88,5 +99,6 @@ module.exports = {
   verificarToken,
   esAdmin,
   esAdminORecepcionista,
+  esCliente,
   restringirSucursalRecepcionista,
 };
