@@ -16,6 +16,13 @@ export default function SocioTabsLayout() {
   useEffect(() => {
     void registerForPushNotifications();
 
+    // Aviso tocado con la app cerrada: se atiende una sola vez al montar.
+    void Notifications.getLastNotificationResponseAsync().then((response) => {
+      if (!response) return;
+      openFromNotification(response.notification.request.content.data as NotificationData);
+      void Notifications.clearLastNotificationResponseAsync();
+    });
+
     const subscription = Notifications.addNotificationResponseReceivedListener((response) => {
       openFromNotification(response.notification.request.content.data as NotificationData);
     });

@@ -74,8 +74,11 @@ La URL de la API se detecta sola a partir de la IP de la PC que sirve Metro. Par
 | :--- | :--- | :--- |
 | Socio (vence mañana) | `marco.rivera@mail.com` | `Socio123*` |
 | Socio (vence en 2 días) | `lucia.pk@mail.com` | `Socio123*` |
-| Socio (vencido) | `gabriela.torres@mail.com` | `Socio123*` |
+| Socio (plan trimestral activo) | `camila.reyes@mail.com` | `Socio123*` |
+| Socio dado de baja (login bloqueado) | `gabriela.torres@mail.com` | `Socio123*` |
 | Recepción Norte | `recepcion.norte@boxcontrol.com` | `Recep123*` |
+
+> Los vencimientos se calculan respecto a la fecha en que se ejecutó el seed. Antes de una demostración ejecuta `npm run seed` en `backend` para que "vence mañana" y "vence en 2 días" vuelvan a ser ciertos.
 
 > Para probar el escáner con dos teléfonos: uno inicia sesión como socio y muestra su carnet; el otro como recepcionista y lo escanea.
 

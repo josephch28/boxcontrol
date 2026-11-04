@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { ChevronRight, LogOut, Receipt } from 'lucide-react-native';
@@ -19,7 +20,7 @@ function InfoRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-function MenuItem({ icon, label, onPress, danger = false }: { icon: React.ReactNode; label: string; onPress: () => void; danger?: boolean }) {
+function MenuItem({ icon, label, onPress, danger = false }: { icon: ReactNode; label: string; onPress: () => void; danger?: boolean }) {
   return (
     <Pressable
       accessibilityRole="button"
