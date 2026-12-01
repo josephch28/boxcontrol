@@ -70,8 +70,9 @@ Usuario.hasMany(Notificacion, { foreignKey: 'usuario_id', as: 'notificaciones', 
 Notificacion.belongsTo(Usuario, { foreignKey: 'usuario_id', as: 'usuario' });
 
 // Preferencias de entrenamiento del socio (generador de rutinas)
-Cliente.hasOne(PerfilEntrenamiento, { foreignKey: 'cliente_id', as: 'perfilEntrenamiento', onDelete: 'CASCADE' });
-PerfilEntrenamiento.belongsTo(Cliente, { foreignKey: 'cliente_id', as: 'cliente' });
+// foreignKey por nombre de atributo (no de columna) para conservar el UNIQUE de clienteId que usa el upsert
+Cliente.hasOne(PerfilEntrenamiento, { foreignKey: 'clienteId', as: 'perfilEntrenamiento', onDelete: 'CASCADE' });
+PerfilEntrenamiento.belongsTo(Cliente, { foreignKey: 'clienteId', as: 'cliente' });
 
 module.exports = {
   sequelize,
