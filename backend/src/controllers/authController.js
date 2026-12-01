@@ -109,6 +109,11 @@ const getPerfil = async (req, res) => {
   }
 };
 
+// La respuesta al cliente es siempre la misma; en desarrollo la consola explica qué ocurrió.
+const logRecuperacion = (mensaje) => {
+  if (process.env.NODE_ENV !== 'production') console.log(`[recuperación] ${mensaje}`);
+};
+
 // Paso 1: enviar un código de 6 dígitos al correo del usuario
 const solicitarRecuperacion = async (req, res) => {
   try {
@@ -118,13 +123,20 @@ const solicitarRecuperacion = async (req, res) => {
     }
 
     const usuario = await Usuario.findOne({ where: { email, estado: 'ACTIVO' } });
-    if (!usuario) return res.status(200).json({ success: true, message: MENSAJE_RECUPERACION });
+    if (!usuario) {
+      logRecuperacion(`${email}: no hay una cuenta activa con ese correo (no se envía nada).`);
+      return res.status(200).json({ success: true, message: MENSAJE_RECUPERACION });
+    }
 
     // Evita reenvíos seguidos (abuso del correo) sin cambiar la respuesta.
     const reciente = await RecuperacionPassword.findOne({
       where: { usuarioId: usuario.id, usado: false, createdAt: { [Op.gte]: new Date(Date.now() - SEGUNDOS_ENTRE_ENVIOS * 1000) } },
     });
-    if (reciente) return res.status(200).json({ success: true, message: MENSAJE_RECUPERACION });
+    if (reciente) {
+      logRecuperacion(`${email}: ya se envió un código hace menos de ${SEGUNDOS_ENTRE_ENVIOS} s (no se reenvía).`);
+      return res.status(200).json({ success: true, message: MENSAJE_RECUPERACION });
+    }
+    logRecuperacion(`${email}: generando y enviando código...`);
 
     const codigo = String(crypto.randomInt(0, 1_000_000)).padStart(6, '0');
     await RecuperacionPassword.update({ usado: true }, { where: { usuarioId: usuario.id, usado: false } });
