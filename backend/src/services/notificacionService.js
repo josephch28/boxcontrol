@@ -39,20 +39,21 @@ const enviarMensajes = async (mensajes) => {
 
 // Envía una notificación a un usuario y deja constancia para no repetirla.
 // Devuelve false si ya se había notificado o si el usuario no tiene dispositivos.
+// Sin dispositivos no se registra nada: el aviso se enviará cuando el socio instale la app.
 const notificarUsuario = async ({ usuarioId, tipo, referenciaId, titulo, mensaje, data = {} }) => {
+  const dispositivos = await DispositivoPush.findAll({ where: { usuarioId } });
+  const tokens = dispositivos.map((d) => d.token).filter(esTokenValido);
+  if (tokens.length === 0) return false;
+
   const [, creada] = await Notificacion.findOrCreate({
     where: { usuarioId, tipo, referenciaId },
     defaults: { titulo, mensaje },
   });
   if (!creada) return false;
 
-  const dispositivos = await DispositivoPush.findAll({ where: { usuarioId } });
-  const mensajes = dispositivos
-    .filter((d) => esTokenValido(d.token))
-    .map((d) => ({ to: d.token, title: titulo, body: mensaje, sound: 'default', data: { tipo, ...data } }));
-
-  if (mensajes.length === 0) return false;
-  await enviarMensajes(mensajes);
+  await enviarMensajes(
+    tokens.map((to) => ({ to, title: titulo, body: mensaje, sound: 'default', data: { tipo, ...data } })),
+  );
   return true;
 };
 
