@@ -5,8 +5,11 @@ import type {
   Carnet,
   CheckInResponse,
   ContenidoResponse,
+  Ejercicio,
   LoginResponse,
   PagosResponse,
+  PerfilEntrenamiento,
+  RutinaDelDia,
   TipoContenido,
 } from './types';
 
@@ -25,6 +28,16 @@ export const socioService = {
 
   getContenido: (tipo?: TipoContenido) =>
     api.get<ContenidoResponse>('/movil/contenido', { params: { tipo } }).then((r) => r.data.data),
+
+  getRutinaDelDia: () => api.get<{ data: RutinaDelDia }>('/movil/rutina-del-dia').then((r) => r.data.data),
+
+  getEjercicios: () => api.get<{ data: Ejercicio[] }>('/movil/ejercicios').then((r) => r.data.data),
+
+  getPerfilEntrenamiento: () =>
+    api.get<{ data: PerfilEntrenamiento }>('/movil/perfil-entrenamiento').then((r) => r.data.data),
+
+  actualizarPerfilEntrenamiento: (perfil: PerfilEntrenamiento) =>
+    api.put<{ data: PerfilEntrenamiento }>('/movil/perfil-entrenamiento', perfil).then((r) => r.data.data),
 
   registrarDispositivo: (token: string, plataforma: 'ANDROID' | 'IOS') =>
     api.post('/movil/dispositivos', { token, plataforma }),

@@ -143,3 +143,63 @@ export interface CheckInResponse {
   data?: { fechaHora: string; sucursal: string; metodo: MetodoAsistencia; socio: SocioCheckIn };
   socio?: SocioCheckIn;
 }
+
+// ── Entrenamiento generado automáticamente ─────────────────────
+export type NivelEntrenamiento = NivelContenido;
+export type ObjetivoEntrenamiento = 'TECNICA' | 'CARDIO' | 'FUERZA';
+export type Intensidad = 'SUAVE' | 'MODERADA' | 'ALTA';
+export type CategoriaEjercicio =
+  | 'CALENTAMIENTO'
+  | 'TECNICA'
+  | 'DEFENSA'
+  | 'PIES'
+  | 'SACO'
+  | 'ACONDICIONAMIENTO'
+  | 'CORE'
+  | 'ENFRIAMIENTO';
+
+export interface Ejercicio {
+  id: string;
+  nombre: string;
+  categoria: CategoriaEjercicio;
+  nivel: NivelEntrenamiento;
+  animacion: string;
+  tags: string[];
+  musculos: string[];
+  descripcion: string;
+  pasos: string[];
+  errores: string[];
+  repeticiones?: string;
+}
+
+export interface RutinaItem {
+  ejercicio: Ejercicio;
+  rounds: number;
+  trabajoSeg: number;
+  descansoSeg: number;
+  repeticiones: string | null;
+}
+
+export interface RutinaFase {
+  fase: CategoriaEjercicio;
+  titulo: string;
+  items: RutinaItem[];
+}
+
+export interface RutinaDelDia {
+  fecha: string;
+  titulo: string;
+  nivel: NivelEntrenamiento;
+  objetivo: ObjetivoEntrenamiento;
+  intensidad: Intensidad;
+  motivo: string;
+  duracionMin: number;
+  kcalAprox: number;
+  totalEjercicios: number;
+  fases: RutinaFase[];
+}
+
+export interface PerfilEntrenamiento {
+  nivel: NivelEntrenamiento;
+  objetivo: ObjetivoEntrenamiento;
+}

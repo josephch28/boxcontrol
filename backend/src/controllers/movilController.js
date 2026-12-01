@@ -8,8 +8,14 @@ const {
   Asistencia,
   ContenidoIA,
   DispositivoPush,
+  PerfilEntrenamiento,
 } = require('../models');
 const { esTokenValido } = require('../services/notificacionService');
+const { generarRutinaDelDia } = require('../services/generadorRutina');
+const { NIVELES, CATEGORIAS, EJERCICIOS } = require('../data/ejerciciosBoxeo');
+
+const OBJETIVOS = ['TECNICA', 'CARDIO', 'FUERZA'];
+const PERFIL_POR_DEFECTO = { nivel: 'PRINCIPIANTE', objetivo: 'TECNICA' };
 
 const META_ASISTENCIAS_MES = 20;
 const DIAS_POR_VENCER = 7;
@@ -279,8 +285,88 @@ const eliminarDispositivo = async (req, res) => {
   }
 };
 
+const leerPerfil = async (clienteId) => {
+  const perfil = await PerfilEntrenamiento.findOne({ where: { clienteId } });
+  return perfil ? { nivel: perfil.nivel, objetivo: perfil.objetivo } : { ...PERFIL_POR_DEFECTO };
+};
+
+// Catálogo de ejercicios de boxeo con sus animaciones
+const getEjercicios = (req, res) =>
+  res.status(200).json({ success: true, count: EJERCICIOS.length, categorias: CATEGORIAS, data: EJERCICIOS });
+
+// Nivel y objetivo del socio (alimentan el generador de rutinas)
+const getPerfilEntrenamiento = async (req, res) => {
+  try {
+    const cliente = await obtenerSocio(req, res);
+    if (!cliente) return undefined;
+    return res.status(200).json({ success: true, data: await leerPerfil(cliente.id) });
+  } catch (error) {
+    return manejarError(res, 'Error al consultar el perfil de entrenamiento.', error);
+  }
+};
+
+const actualizarPerfilEntrenamiento = async (req, res) => {
+  try {
+    const { nivel, objetivo } = req.body;
+    if (!NIVELES.includes(nivel) || !OBJETIVOS.includes(objetivo)) {
+      return res.status(400).json({
+        success: false,
+        message: `Nivel (${NIVELES.join(', ')}) y objetivo (${OBJETIVOS.join(', ')}) son obligatorios.`,
+      });
+    }
+
+    const cliente = await obtenerSocio(req, res);
+    if (!cliente) return undefined;
+
+    await PerfilEntrenamiento.upsert({ clienteId: cliente.id, nivel, objetivo });
+    return res.status(200).json({ success: true, message: 'Perfil de entrenamiento actualizado.', data: { nivel, objetivo } });
+  } catch (error) {
+    return manejarError(res, 'Error al actualizar el perfil de entrenamiento.', error);
+  }
+};
+
+// Sesión del día generada automáticamente según nivel, objetivo y constancia del socio
+const getRutinaDelDia = async (req, res) => {
+  try {
+    const cliente = await obtenerSocio(req, res);
+    if (!cliente) return undefined;
+
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+    const hace14Dias = new Date(hoy);
+    hace14Dias.setDate(hace14Dias.getDate() - 14);
+
+    const [perfil, asistencias14d, ultimaAsistencia] = await Promise.all([
+      leerPerfil(cliente.id),
+      Asistencia.count({ where: { clienteId: cliente.id, fechaHora: { [Op.gte]: hace14Dias } } }),
+      Asistencia.findOne({ where: { clienteId: cliente.id }, order: [['fechaHora', 'DESC']] }),
+    ]);
+
+    const diasSinEntrenar = ultimaAsistencia
+      ? Math.max(0, Math.floor((hoy - new Date(ultimaAsistencia.fechaHora).setHours(0, 0, 0, 0)) / 86_400_000))
+      : null;
+
+    const rutina = generarRutinaDelDia({
+      clienteId: cliente.id,
+      fecha: formatearFecha(hoy),
+      nivel: perfil.nivel,
+      objetivo: perfil.objetivo,
+      asistencias14d,
+      diasSinEntrenar,
+    });
+
+    return res.status(200).json({ success: true, data: rutina });
+  } catch (error) {
+    return manejarError(res, 'Error al generar la rutina del día.', error);
+  }
+};
+
 module.exports = {
   getCarnet,
+  getEjercicios,
+  getPerfilEntrenamiento,
+  actualizarPerfilEntrenamiento,
+  getRutinaDelDia,
   getAsistencias,
   getPagos,
   getContenido,

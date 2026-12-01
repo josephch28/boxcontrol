@@ -20,10 +20,18 @@ Un solo binario con dos experiencias, según el rol de la cuenta:
 | RF-M04 | Estado de membresía (activa/vencida, vencimiento) | Pastilla de estado, fecha de vencimiento y días restantes en el carnet |
 | RF-M05 | Notificación push por vencimiento próximo | `expo-notifications` + job horario en el backend (`services/vencimientoJob.js`) |
 | RF-M06 | Historial de asistencias | `app/(socio)/historial.tsx` · `GET /api/movil/asistencias?mes=YYYY-MM` |
-| RF-M07 | Rutinas y recomendaciones de alimentación | `app/(socio)/rutinas.tsx` + detalle · `GET /api/movil/contenido` (solo contenido **publicado** por el admin) |
+| RF-M07 | Rutinas y recomendaciones de alimentación | `app/(socio)/rutinas.tsx`: sesión del día **generada automáticamente** (`GET /api/movil/rutina-del-dia`), biblioteca animada (`GET /api/movil/ejercicios`) y planes publicados por el admin (`GET /api/movil/contenido`) |
 | RF-M08 | Historial de pagos | `app/pagos.tsx` · `GET /api/movil/pagos?anio=YYYY` (+ estado de cuenta en PDF) |
 
 Además, el backend avisa por push cuando el administrador publica una nueva rutina o plan.
+
+## 🥊 Entrenamiento automático con animaciones
+
+- **Catálogo propio** de 35 ejercicios de boxeo (`backend/src/data/ejerciciosBoxeo.js`): golpeo, defensa, juego de pies, saco, acondicionamiento, core, calentamiento y enfriamiento, con pasos, errores comunes y músculos. Sin licencias de terceros.
+- **Generador de rutinas** (`backend/src/services/generadorRutina.js`): arma la sesión del día por fases según el **nivel** y **objetivo** del socio, el **enfoque del día de la semana** y su **constancia** (asistencias de las últimas 2 semanas: suave, moderada o alta). Es determinista: la misma rutina todo el día y una nueva al siguiente.
+- **Animaciones vectoriales** (`src/features/entrenamiento/animation/`): un boxeador de trazo dorado animado con Reanimated + SVG (21 movimientos: jab, cross, gancho, uppercut, esquivas, comba, saco, burpees, flexiones, plancha…). Respeta "reducir movimiento" del sistema.
+- **Modo entrenamiento** (`app/entrenamiento.tsx`): temporizador por rounds y descansos, pantalla siempre encendida, vibración en cada cambio y cuenta regresiva, pausa y saltar.
+- El socio elige su nivel y objetivo en la pestaña Rutinas (`/api/movil/perfil-entrenamiento`, tabla `perfiles_entrenamiento`).
 
 ## 🏗️ Arquitectura
 

@@ -24,7 +24,7 @@ export function Pill({ label, tone = 'neutral' }: { label: string; tone?: PillTo
 }
 
 const styles = StyleSheet.create({
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, height: 24, borderWidth: 1 },
+  pill: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, height: 24, borderWidth: 1 },
   dot: { width: 6, height: 6, borderRadius: 3 },
   text: { fontSize: 9 },
 });

@@ -92,6 +92,74 @@ router.get('/contenido', movilController.getContenido);
 
 /**
  * @swagger
+ * /api/movil/rutina-del-dia:
+ *   get:
+ *     summary: Sesión de boxeo generada automáticamente para hoy (RF-M07)
+ *     description: Combina nivel y objetivo del socio, el enfoque del día de la semana y su constancia de las últimas 2 semanas. Es estable durante el día.
+ *     tags: [App Móvil (Socio)]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Rutina con fases, ejercicios, rounds y tiempos
+ */
+router.get('/rutina-del-dia', movilController.getRutinaDelDia);
+
+/**
+ * @swagger
+ * /api/movil/ejercicios:
+ *   get:
+ *     summary: Catálogo de ejercicios de boxeo con instrucciones y clave de animación
+ *     tags: [App Móvil (Socio)]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Lista de ejercicios
+ */
+router.get('/ejercicios', movilController.getEjercicios);
+
+/**
+ * @swagger
+ * /api/movil/perfil-entrenamiento:
+ *   get:
+ *     summary: Nivel y objetivo de entrenamiento del socio
+ *     tags: [App Móvil (Socio)]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Perfil (por defecto PRINCIPIANTE / TECNICA)
+ *   put:
+ *     summary: Actualizar nivel y objetivo de entrenamiento
+ *     tags: [App Móvil (Socio)]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [nivel, objetivo]
+ *             properties:
+ *               nivel:
+ *                 type: string
+ *                 enum: [PRINCIPIANTE, INTERMEDIO, AVANZADO]
+ *               objetivo:
+ *                 type: string
+ *                 enum: [TECNICA, CARDIO, FUERZA]
+ *     responses:
+ *       200:
+ *         description: Perfil actualizado
+ *       400:
+ *         description: Valores inválidos
+ */
+router.get('/perfil-entrenamiento', movilController.getPerfilEntrenamiento);
+router.put('/perfil-entrenamiento', movilController.actualizarPerfilEntrenamiento);
+
+/**
+ * @swagger
  * /api/movil/dispositivos:
  *   post:
  *     summary: Registrar token de notificaciones push del dispositivo (RF-M05)

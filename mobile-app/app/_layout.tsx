@@ -49,6 +49,10 @@ function RootNavigator() {
         <Stack.Screen name="(socio)" />
         <Stack.Screen name="pagos" />
         <Stack.Screen name="contenido/[id]" />
+        <Stack.Screen name="sesion" />
+        <Stack.Screen name="ejercicio/[id]" />
+        {/* Sin gesto de retroceso: salir del entrenamiento se confirma desde la pantalla */}
+        <Stack.Screen name="entrenamiento" options={{ gestureEnabled: false, animation: 'fade' }} />
       </Stack.Protected>
 
       <Stack.Protected guard={usuario?.rol === 'RECEPCIONISTA'}>

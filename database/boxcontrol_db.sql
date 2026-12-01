@@ -157,6 +157,17 @@ CREATE TABLE IF NOT EXISTS `notificaciones` (
   FOREIGN KEY (`usuario_id`) REFERENCES `usuarios`(`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
+-- 12. Preferencias de entrenamiento del socio (generador de rutinas de la app móvil)
+CREATE TABLE IF NOT EXISTS `perfiles_entrenamiento` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `cliente_id` INT NOT NULL UNIQUE,
+  `nivel` ENUM('PRINCIPIANTE', 'INTERMEDIO', 'AVANZADO') DEFAULT 'PRINCIPIANTE',
+  `objetivo` ENUM('TECNICA', 'CARDIO', 'FUERZA') DEFAULT 'TECNICA',
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (`cliente_id`) REFERENCES `clientes`(`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
 -- =============================================================
 -- SEEDERS INICIALES (DATOS DE PRUEBA Y ARRANQUE)
 -- =============================================================
