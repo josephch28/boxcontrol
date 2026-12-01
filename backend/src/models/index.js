@@ -11,6 +11,7 @@ const ContenidoIA = require('./ContenidoIA');
 const DispositivoPush = require('./DispositivoPush');
 const Notificacion = require('./Notificacion');
 const PerfilEntrenamiento = require('./PerfilEntrenamiento');
+const RecuperacionPassword = require('./RecuperacionPassword');
 
 // Asociaciones de Usuario y Rol
 Rol.hasMany(Usuario, { foreignKey: 'rol_id', as: 'usuarios' });
@@ -74,6 +75,10 @@ Notificacion.belongsTo(Usuario, { foreignKey: 'usuario_id', as: 'usuario' });
 Cliente.hasOne(PerfilEntrenamiento, { foreignKey: 'clienteId', as: 'perfilEntrenamiento', onDelete: 'CASCADE' });
 PerfilEntrenamiento.belongsTo(Cliente, { foreignKey: 'clienteId', as: 'cliente' });
 
+// Códigos de recuperación de contraseña
+Usuario.hasMany(RecuperacionPassword, { foreignKey: 'usuarioId', as: 'recuperaciones', onDelete: 'CASCADE' });
+RecuperacionPassword.belongsTo(Usuario, { foreignKey: 'usuarioId', as: 'usuario' });
+
 module.exports = {
   sequelize,
   Rol,
@@ -88,4 +93,5 @@ module.exports = {
   DispositivoPush,
   Notificacion,
   PerfilEntrenamiento,
+  RecuperacionPassword,
 };

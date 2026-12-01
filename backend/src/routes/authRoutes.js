@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { login, getPerfil } = require('../controllers/authController');
+const { login, getPerfil, solicitarRecuperacion, restablecerPassword } = require('../controllers/authController');
 const { verificarToken } = require('../middlewares/authMiddleware');
 
 /**
@@ -48,5 +48,58 @@ router.post('/login', login);
  *         description: Token no provisto o inválido
  */
 router.get('/profile', verificarToken, getPerfil);
+
+/**
+ * @swagger
+ * /api/auth/recuperar:
+ *   post:
+ *     summary: Solicitar código de recuperación de contraseña (se envía por correo)
+ *     tags: [Autenticación]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [email]
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 example: marco.rivera@mail.com
+ *     responses:
+ *       200:
+ *         description: Respuesta genérica (no revela si el correo existe)
+ */
+router.post('/recuperar', solicitarRecuperacion);
+
+/**
+ * @swagger
+ * /api/auth/restablecer:
+ *   post:
+ *     summary: Restablecer contraseña con el código recibido por correo
+ *     tags: [Autenticación]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [email, codigo, password]
+ *             properties:
+ *               email:
+ *                 type: string
+ *               codigo:
+ *                 type: string
+ *                 example: '123456'
+ *               password:
+ *                 type: string
+ *                 description: Mínimo 8 caracteres con letras y números
+ *     responses:
+ *       200:
+ *         description: Contraseña actualizada
+ *       400:
+ *         description: Código inválido, vencido o contraseña débil
+ */
+router.post('/restablecer', restablecerPassword);
 
 module.exports = router;

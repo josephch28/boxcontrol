@@ -26,6 +26,14 @@ import type {
 export const authService = {
   login: (email: string, password: string) =>
     api.post<LoginResponse>('/auth/login', { email: email.trim().toLowerCase(), password }).then((r) => r.data),
+
+  solicitarRecuperacion: (email: string) =>
+    api.post<{ message: string }>('/auth/recuperar', { email: email.trim().toLowerCase() }).then((r) => r.data.message),
+
+  restablecerPassword: (email: string, codigo: string, password: string) =>
+    api
+      .post<{ message: string }>('/auth/restablecer', { email: email.trim().toLowerCase(), codigo, password })
+      .then((r) => r.data.message),
 };
 
 export const socioService = {

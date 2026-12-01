@@ -20,3 +20,13 @@ export const validatePassword = (password: string): string | null => {
   if (!password) return 'Ingresa tu contraseña';
   return password.length >= MIN_PASSWORD_LENGTH ? null : `Mínimo ${MIN_PASSWORD_LENGTH} caracteres`;
 };
+
+// Misma regla que el backend para contraseñas nuevas: 8+ caracteres con letras y números.
+export const validateNewPassword = (password: string): string | null => {
+  if (!password) return 'Ingresa una contraseña nueva';
+  if (password.length < 8) return 'Mínimo 8 caracteres';
+  return /[A-Za-z]/.test(password) && /\d/.test(password) ? null : 'Debe combinar letras y números';
+};
+
+export const validateResetCode = (codigo: string): string | null =>
+  /^\d{6}$/.test(codigo.trim()) ? null : 'El código tiene 6 dígitos';

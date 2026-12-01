@@ -168,6 +168,18 @@ CREATE TABLE IF NOT EXISTS `perfiles_entrenamiento` (
   FOREIGN KEY (`cliente_id`) REFERENCES `clientes`(`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
+-- 13. Códigos de recuperación de contraseña (solo se guarda el hash)
+CREATE TABLE IF NOT EXISTS `recuperaciones_password` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `usuario_id` INT NOT NULL,
+  `codigo_hash` VARCHAR(255) NOT NULL,
+  `expira_en` DATETIME NOT NULL,
+  `intentos` INT DEFAULT 0,
+  `usado` TINYINT(1) DEFAULT 0,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (`usuario_id`) REFERENCES `usuarios`(`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
 -- =============================================================
 -- SEEDERS INICIALES (DATOS DE PRUEBA Y ARRANQUE)
 -- =============================================================

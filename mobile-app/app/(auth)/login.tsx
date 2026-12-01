@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import Constants from 'expo-constants';
+import { router } from 'expo-router';
 import { AlertCircle } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getErrorMessage } from '@/api/client';
@@ -97,6 +98,10 @@ export default function LoginScreen() {
               onSubmitEditing={handleSubmit}
             />
 
+            <Text variant="label" color={colors.gold} style={styles.forgot} onPress={() => router.push('/recuperar')} accessibilityRole="link">
+              ¿OLVIDASTE TU CONTRASEÑA?
+            </Text>
+
             <Button title="INGRESAR" loading={submitting} onPress={handleSubmit} style={styles.submit} />
 
             <Text variant="label" style={styles.register} onPress={showRegisterInfo} accessibilityRole="link">
@@ -130,7 +135,8 @@ const styles = StyleSheet.create({
     borderLeftColor: colors.danger,
   },
   errorText: { flex: 1, fontSize: 12, lineHeight: 17 },
-  submit: { marginTop: 8 },
+  submit: { marginTop: 0 },
+  forgot: { alignSelf: 'flex-end', marginTop: -8 },
   register: { textAlign: 'center' },
   version: { textAlign: 'center', fontSize: 9 },
 });

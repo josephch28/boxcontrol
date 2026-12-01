@@ -1,5 +1,16 @@
 const jwt = require('jsonwebtoken');
-const { Usuario, Rol, Sucursal } = require('../models');
+const crypto = require('crypto');
+const bcrypt = require('bcryptjs');
+const { Op } = require('sequelize');
+const { Usuario, Rol, Sucursal, RecuperacionPassword } = require('../models');
+const { enviarCodigoRecuperacion } = require('../services/mailService');
+
+const MINUTOS_VIGENCIA_CODIGO = 15;
+const SEGUNDOS_ENTRE_ENVIOS = 60;
+const MAX_INTENTOS_CODIGO = 5;
+const PASSWORD_REGEX = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
+// Respuesta idéntica exista o no la cuenta, para no revelar qué correos están registrados.
+const MENSAJE_RECUPERACION = 'Si el correo está registrado, recibirás un código para restablecer tu contraseña.';
 
 // Iniciar sesión con email y contraseña (RF-W01, RF-M01)
 const login = async (req, res) => {
@@ -98,7 +109,85 @@ const getPerfil = async (req, res) => {
   }
 };
 
+// Paso 1: enviar un código de 6 dígitos al correo del usuario
+const solicitarRecuperacion = async (req, res) => {
+  try {
+    const email = String(req.body.email || '').toLowerCase().trim();
+    if (!email) {
+      return res.status(400).json({ success: false, message: 'Ingresa tu correo electrónico.' });
+    }
+
+    const usuario = await Usuario.findOne({ where: { email, estado: 'ACTIVO' } });
+    if (!usuario) return res.status(200).json({ success: true, message: MENSAJE_RECUPERACION });
+
+    // Evita reenvíos seguidos (abuso del correo) sin cambiar la respuesta.
+    const reciente = await RecuperacionPassword.findOne({
+      where: { usuarioId: usuario.id, usado: false, createdAt: { [Op.gte]: new Date(Date.now() - SEGUNDOS_ENTRE_ENVIOS * 1000) } },
+    });
+    if (reciente) return res.status(200).json({ success: true, message: MENSAJE_RECUPERACION });
+
+    const codigo = String(crypto.randomInt(0, 1_000_000)).padStart(6, '0');
+    await RecuperacionPassword.update({ usado: true }, { where: { usuarioId: usuario.id, usado: false } });
+    await RecuperacionPassword.create({
+      usuarioId: usuario.id,
+      codigoHash: await bcrypt.hash(codigo, 10),
+      expiraEn: new Date(Date.now() + MINUTOS_VIGENCIA_CODIGO * 60 * 1000),
+    });
+
+    await enviarCodigoRecuperacion({ para: usuario.email, nombre: usuario.nombre, codigo, minutos: MINUTOS_VIGENCIA_CODIGO });
+    return res.status(200).json({ success: true, message: MENSAJE_RECUPERACION });
+  } catch (error) {
+    console.error('Error en recuperación de contraseña:', error);
+    return res.status(500).json({ success: false, message: 'No se pudo enviar el código. Inténtalo más tarde.' });
+  }
+};
+
+// Paso 2: validar el código y guardar la nueva contraseña
+const restablecerPassword = async (req, res) => {
+  try {
+    const email = String(req.body.email || '').toLowerCase().trim();
+    const codigo = String(req.body.codigo || '').trim();
+    const { password } = req.body;
+
+    if (!/^\d{6}$/.test(codigo)) {
+      return res.status(400).json({ success: false, message: 'El código debe tener 6 dígitos.' });
+    }
+    if (!PASSWORD_REGEX.test(password || '')) {
+      return res.status(400).json({ success: false, message: 'La contraseña debe tener al menos 8 caracteres, con letras y números.' });
+    }
+
+    const codigoInvalido = () =>
+      res.status(400).json({ success: false, message: 'Código inválido o vencido. Solicita uno nuevo.' });
+
+    const usuario = await Usuario.findOne({ where: { email, estado: 'ACTIVO' } });
+    if (!usuario) return codigoInvalido();
+
+    const recuperacion = await RecuperacionPassword.findOne({
+      where: { usuarioId: usuario.id, usado: false, expiraEn: { [Op.gt]: new Date() } },
+      order: [['createdAt', 'DESC']],
+    });
+    if (!recuperacion || recuperacion.intentos >= MAX_INTENTOS_CODIGO) return codigoInvalido();
+
+    if (!(await bcrypt.compare(codigo, recuperacion.codigoHash))) {
+      const intentos = recuperacion.intentos + 1;
+      await recuperacion.update({ intentos, usado: intentos >= MAX_INTENTOS_CODIGO });
+      return codigoInvalido();
+    }
+
+    usuario.password = password; // el hook beforeUpdate del modelo aplica el hash
+    await usuario.save();
+    await RecuperacionPassword.update({ usado: true }, { where: { usuarioId: usuario.id, usado: false } });
+
+    return res.status(200).json({ success: true, message: 'Contraseña actualizada. Ya puedes iniciar sesión.' });
+  } catch (error) {
+    console.error('Error al restablecer contraseña:', error);
+    return res.status(500).json({ success: false, message: 'No se pudo restablecer la contraseña.' });
+  }
+};
+
 module.exports = {
   login,
   getPerfil,
+  solicitarRecuperacion,
+  restablecerPassword,
 };
