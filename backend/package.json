@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "seed": "node src/seed.js"
+    "seed": "node src/seed.js",
+    "demo:preparar": "node src/seed.js && node src/scripts/prepararDemo.js"
   },
   "keywords": [
     "node",
