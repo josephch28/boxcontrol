@@ -6,6 +6,6 @@ export default function Index() {
   const { status, usuario } = useAuth();
 
   if (status !== 'authenticated' || !usuario) return <Redirect href="/login" />;
-  if (usuario.rol === 'RECEPCIONISTA') return <Redirect href="/escaner" />;
+  if (usuario.rol === 'RECEPCIONISTA' || usuario.rol === 'ADMINISTRADOR') return <Redirect href="/panel" />;
   return <Redirect href="/carnet" />;
 }

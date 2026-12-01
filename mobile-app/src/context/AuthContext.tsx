@@ -16,8 +16,7 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-// La app móvil es para socios y recepción; la administración se realiza en la plataforma web.
-const ROLES_PERMITIDOS: Usuario['rol'][] = ['CLIENTE', 'RECEPCIONISTA'];
+const ROLES_PERMITIDOS: Usuario['rol'][] = ['CLIENTE', 'RECEPCIONISTA', 'ADMINISTRADOR'];
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
@@ -54,7 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = useCallback(async (email: string, password: string) => {
     const { token, usuario: authenticated } = await authService.login(email, password);
     if (!ROLES_PERMITIDOS.includes(authenticated.rol)) {
-      throw new Error('Esta aplicación es para socios y recepción. Usa la plataforma web para administrar el club.');
+      throw new Error('Tu rol no tiene acceso a la aplicación móvil.');
     }
     await session.save({ token, usuario: authenticated });
     setUsuario(authenticated);

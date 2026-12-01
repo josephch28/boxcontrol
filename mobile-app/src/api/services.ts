@@ -4,13 +4,23 @@ import type {
   AsistenciasResponse,
   Carnet,
   CheckInResponse,
+  ClienteDetalle,
+  ClienteResumen,
   ContenidoResponse,
+  DashboardMetrics,
   Ejercicio,
   LoginResponse,
+  PagoHistorial,
+  PagoRegistrado,
   PagosResponse,
   PerfilEntrenamiento,
+  RegistrarPagoInput,
   RutinaDelDia,
+  Sucursal,
+  SucursalFiltro,
+  EstadoSocioFiltro,
   TipoContenido,
+  TipoMembresia,
 } from './types';
 
 export const authService = {
@@ -48,9 +58,14 @@ export const socioService = {
 export const recepcionService = {
   // El backend responde 403/404 con el detalle del socio cuando se deniega el acceso;
   // esos casos son resultados de negocio válidos, no errores de la aplicación.
-  async registrarIngreso(codigoQr: string): Promise<CheckInResponse> {
+  // Por QR (escáner) o por cédula (ingreso manual). sucursalId solo lo usa el administrador.
+  async registrarIngreso(
+    identificador: { codigoQr: string } | { cedula: string },
+    sucursalId?: number,
+  ): Promise<CheckInResponse> {
+    const metodo = 'codigoQr' in identificador ? 'QR_SCAN' : 'MANUAL';
     try {
-      const { data } = await api.post<CheckInResponse>('/asistencias/checkin', { codigoQr, metodo: 'QR_SCAN' });
+      const { data } = await api.post<CheckInResponse>('/asistencias/checkin', { ...identificador, metodo, sucursalId });
       return data;
     } catch (error) {
       if (isAxiosError<CheckInResponse>(error) && error.response?.data && 'permitido' in error.response.data) {
@@ -59,4 +74,27 @@ export const recepcionService = {
       throw error;
     }
   },
+};
+
+// El backend fija la sucursal del recepcionista; 'TODAS' solo tiene efecto para el administrador.
+const sedeParam = (sucursalId: SucursalFiltro) => ({ sucursalId: String(sucursalId) });
+
+export const staffService = {
+  getDashboard: (sucursalId: SucursalFiltro) =>
+    api.get<{ data: DashboardMetrics }>('/dashboard/metrics', { params: sedeParam(sucursalId) }).then((r) => r.data.data),
+
+  getClientes: (params: { q: string; estado: EstadoSocioFiltro; sucursalId: SucursalFiltro }) =>
+    api
+      .get<{ data: ClienteResumen[] }>('/clientes', { params: { ...params, ...sedeParam(params.sucursalId) } })
+      .then((r) => r.data.data),
+
+  getCliente: (id: number) => api.get<{ data: ClienteDetalle }>(`/clientes/${id}`).then((r) => r.data.data),
+
+  getPagosCliente: (id: number) => api.get<{ data: PagoHistorial[] }>(`/pagos/cliente/${id}`).then((r) => r.data.data),
+
+  getTiposMembresia: () => api.get<{ data: TipoMembresia[] }>('/tipos-membresia').then((r) => r.data.data),
+
+  getSucursales: () => api.get<{ data: Sucursal[] }>('/sucursales').then((r) => r.data.data),
+
+  registrarPago: (input: RegistrarPagoInput) => api.post<PagoRegistrado>('/pagos', input).then((r) => r.data),
 };

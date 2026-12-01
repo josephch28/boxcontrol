@@ -1,19 +1,20 @@
 import { useRef, useState } from 'react';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
 import * as Haptics from 'expo-haptics';
 import { useMutation } from '@tanstack/react-query';
-import { Flashlight, FlashlightOff, LogOut } from 'lucide-react-native';
+import { Flashlight, FlashlightOff, Keyboard } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getErrorMessage } from '@/api/client';
 import { recepcionService } from '@/api/services';
 import { Button } from '@/components/ui/Button';
 import { LoadingState } from '@/components/ui/StateViews';
 import { Text } from '@/components/ui/Text';
-import { useAuth } from '@/context/AuthContext';
+import { useSede } from '@/context/SedeContext';
+import { ManualEntryModal } from '@/features/recepcion/ManualEntryModal';
 import { ScanResultPanel } from '@/features/recepcion/ScanResultPanel';
+import { useNombreSede } from '@/features/staff/SedeSelector';
 import { colors } from '@/theme';
-import { sedeLabel } from '@/utils/format';
 
 const FRAME_SIZE = 250;
 
@@ -32,14 +33,18 @@ function PermissionGate({ onRequest, canAskAgain }: { onRequest: () => void; can
 }
 
 export default function EscanerScreen() {
-  const { usuario, logout } = useAuth();
+  const { sedeOperativa, puedeCambiar } = useSede();
+  const nombreSede = useNombreSede(sedeOperativa);
+  const [manualOpen, setManualOpen] = useState(false);
   const [permission, requestPermission] = useCameraPermissions();
   const [torch, setTorch] = useState(false);
   // El escáner emite varios eventos por segundo: la ref bloquea lecturas duplicadas antes del re-render.
   const locked = useRef(false);
 
   const checkIn = useMutation({
-    mutationFn: recepcionService.registrarIngreso,
+    // El administrador registra en la sede elegida; al recepcionista el backend le impone la suya.
+    mutationFn: (identificador: { codigoQr: string } | { cedula: string }) =>
+      recepcionService.registrarIngreso(identificador, puedeCambiar ? sedeOperativa : undefined),
     onSuccess: (result) =>
       void Haptics.notificationAsync(
         result.permitido ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Error,
@@ -50,7 +55,7 @@ export default function EscanerScreen() {
   const handleScan = ({ data }: BarcodeScanningResult) => {
     if (locked.current) return;
     locked.current = true;
-    checkIn.mutate(data.trim());
+    checkIn.mutate({ codigoQr: data.trim() });
   };
 
   const scanNext = () => {
@@ -58,29 +63,39 @@ export default function EscanerScreen() {
     locked.current = false;
   };
 
-  const confirmLogout = () =>
-    Alert.alert('Cerrar sesión', '¿Deseas salir del control de ingreso?', [
-      { text: 'Cancelar', style: 'cancel' },
-      { text: 'Salir', style: 'destructive', onPress: () => void logout() },
-    ]);
+  const submitManual = (cedula: string) => {
+    setManualOpen(false);
+    locked.current = true;
+    checkIn.mutate({ cedula });
+  };
 
   if (!permission) return <LoadingState />;
 
   const hasResult = checkIn.isSuccess || checkIn.isError;
 
   return (
-    <SafeAreaView style={styles.root} edges={['top', 'left', 'right', 'bottom']}>
+    <SafeAreaView style={styles.root} edges={['top', 'left', 'right']}>
       <View style={styles.header}>
         <View style={styles.headerText}>
           <Text variant="label" color={colors.bone}>
             CONTROL DE INGRESO
           </Text>
           <Text variant="label" color={colors.gold}>
-            {sedeLabel(usuario?.sucursal?.nombre).replace('SEDE ', '')}
+            {nombreSede.replace('SEDE ', '')}
           </Text>
         </View>
-        <Pressable accessibilityRole="button" accessibilityLabel="Cerrar sesión" hitSlop={12} onPress={confirmLogout}>
-          <LogOut color={colors.muted} size={22} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Ingresar cédula manualmente"
+          hitSlop={12}
+          disabled={checkIn.isPending}
+          onPress={() => setManualOpen(true)}
+          style={styles.manual}
+        >
+          <Keyboard color={colors.gold} size={18} />
+          <Text variant="label" color={colors.gold}>
+            CÉDULA
+          </Text>
         </Pressable>
       </View>
 
@@ -133,6 +148,7 @@ export default function EscanerScreen() {
           onNext={scanNext}
         />
       ) : null}
+      <ManualEntryModal visible={manualOpen} onClose={() => setManualOpen(false)} onSubmit={submitManual} />
     </SafeAreaView>
   );
 }
@@ -144,6 +160,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 14 },
   headerText: { flexDirection: 'row', gap: 12 },
+  manual: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   camera: { flex: 1, backgroundColor: '#000' },
   overlay: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', gap: 28 },
   hint: { textAlign: 'center', fontSize: 24, textShadowColor: '#000', textShadowRadius: 8 },

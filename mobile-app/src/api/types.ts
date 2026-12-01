@@ -203,3 +203,108 @@ export interface PerfilEntrenamiento {
   nivel: NivelEntrenamiento;
   objetivo: ObjetivoEntrenamiento;
 }
+
+// ── Personal (recepción y administración) ─────────────────────
+/** 'TODAS' solo aplica al administrador */
+export type SucursalFiltro = number | 'TODAS';
+
+export interface Sucursal {
+  id: number;
+  nombre: string;
+  estado: 'ACTIVA' | 'INACTIVA';
+  capacidad: number;
+}
+
+export interface DashboardMetrics {
+  kpis: {
+    sociosActivos: { total: number };
+    porVencer: { total: number };
+    ingresosMes: { total: string; totalNumero: number };
+    ingresosHoy: { total: string; transacciones: number };
+    asistenciasHoy: {
+      total: number;
+      desglose: { id: number; nombre: string; asistencias: number; capacidad: number; aforo: string }[];
+    };
+  };
+  porVencerLista: {
+    id: number;
+    clienteId: number;
+    nombre: string;
+    iniciales: string;
+    plan: string;
+    sucursal: string;
+    diasRestantes: number;
+    urgencia: string;
+  }[];
+  checkInsEnVivo: { id: number; socio: string; plan: string; sucursal: string; hora: string; metodo: MetodoAsistencia }[];
+}
+
+export type EstadoSocioFiltro = 'ACTIVOS' | 'VENCIDOS' | 'NUEVOS' | 'BAJAS';
+
+export interface ClienteResumen {
+  id: number;
+  nombreCompleto: string;
+  cedula: string;
+  telefono: string | null;
+  sucursal: string | null;
+  sucursalId: number;
+  estadoUsuario: 'ACTIVO' | 'INACTIVO';
+  estadoMembresia: 'ACTIVO' | 'VENCIDO' | 'SIN_MEMBRESIA';
+  diasRestantes: number | null;
+  venceLabel: string;
+  planActual: string | null;
+}
+
+export interface TipoMembresia {
+  id: number;
+  nombre: string;
+  precio: string;
+  duracionDias: number;
+  estado: 'ACTIVA' | 'INACTIVA';
+}
+
+export interface ClienteDetalle {
+  id: number;
+  cedula: string;
+  codigoQr: string;
+  sucursalOrigenId: number;
+  nombreCompleto: string;
+  estadoMembresia: 'ACTIVO' | 'VENCIDO' | 'SIN_MEMBRESIA';
+  diasRestantes: number | null;
+  venceLabel: string;
+  usuario: { nombre: string; apellido: string; email: string; telefono: string | null; estado: 'ACTIVO' | 'INACTIVO' };
+  sucursalOrigen: { id: number; nombre: string } | null;
+  membresiaActual: { fechaInicio: string; fechaFin: string; tipoMembresia: TipoMembresia | null } | null;
+  asistencias: { id: number; fechaHora: string; metodo: MetodoAsistencia; sucursal: { nombre: string } | null }[];
+  estadisticas: { asistenciasMes: number; asistenciasTotal: number; totalPagadoAnio: number; mesesActivo: number };
+}
+
+export interface PagoHistorial {
+  id: number;
+  reciboNumero: string;
+  monto: number;
+  metodoPago: MetodoPago;
+  fechaPago: string;
+  plan: string;
+  sucursal: string | null;
+}
+
+export interface RegistrarPagoInput {
+  clienteId: number;
+  tipoMembresiaId: number;
+  sucursalId: number;
+  monto: number;
+  metodoPago: MetodoPago;
+  referencia?: string;
+}
+
+export interface PagoRegistrado {
+  message: string;
+  data: {
+    reciboNumero: string;
+    monto: string | number;
+    metodoPago: MetodoPago;
+    cliente: { nombreCompleto: string };
+    membresia: { plan: string; fechaInicio: string; fechaFin: string };
+  };
+}

@@ -8,6 +8,7 @@ import { BebasNeue_400Regular, useFonts } from '@expo-google-fonts/bebas-neue';
 import { Manrope_400Regular, Manrope_500Medium, Manrope_700Bold } from '@expo-google-fonts/manrope';
 import { JetBrainsMono_400Regular, JetBrainsMono_500Medium } from '@expo-google-fonts/jetbrains-mono';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
+import { SedeProvider } from '@/context/SedeContext';
 import { colors } from '@/theme';
 
 void SplashScreen.preventAutoHideAsync();
@@ -55,8 +56,10 @@ function RootNavigator() {
         <Stack.Screen name="entrenamiento" options={{ gestureEnabled: false, animation: 'fade' }} />
       </Stack.Protected>
 
-      <Stack.Protected guard={usuario?.rol === 'RECEPCIONISTA'}>
-        <Stack.Screen name="(recepcion)" />
+      <Stack.Protected guard={usuario?.rol === 'RECEPCIONISTA' || usuario?.rol === 'ADMINISTRADOR'}>
+        <Stack.Screen name="(staff)" />
+        <Stack.Screen name="socio/[id]" />
+        <Stack.Screen name="cobro/[id]" />
       </Stack.Protected>
     </Stack>
   );
@@ -67,8 +70,10 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
-          <StatusBar style="light" />
-          <RootNavigator />
+          <SedeProvider>
+            <StatusBar style="light" />
+            <RootNavigator />
+          </SedeProvider>
         </AuthProvider>
       </QueryClientProvider>
     </SafeAreaProvider>

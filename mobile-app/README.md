@@ -7,8 +7,10 @@ Un solo binario con dos experiencias, según el rol de la cuenta:
 | Rol | Pantallas |
 | :--- | :--- |
 | **CLIENTE (socio)** | Carnet QR · Rutinas y alimentación · Historial de asistencias · Perfil · Mis pagos |
-| **RECEPCIONISTA** | Control de ingreso: escáner de QR con veredicto inmediato |
-| ADMINISTRADOR | No admitido en móvil (se administra desde la web) |
+| **RECEPCIONISTA** | Panel de su sede · Escáner QR (o cédula) · Socios: búsqueda, ficha y cobro rápido · Cuenta |
+| **ADMINISTRADOR** | Lo mismo que recepción, con selector de sede (Todas / Norte / Sur) |
+
+La app del personal es una versión simplificada del panel web: alta y edición de socios, planes, sucursales, reportes PDF y contenido IA se mantienen en la web.
 
 ## ✅ Cobertura de requerimientos (Propuesta §6)
 
@@ -85,6 +87,7 @@ La URL de la API se detecta sola a partir de la IP de la PC que sirve Metro. Par
 | Socio (plan trimestral activo) | `camila.reyes@mail.com` | `Socio123*` |
 | Socio dado de baja (login bloqueado) | `gabriela.torres@mail.com` | `Socio123*` |
 | Recepción Norte | `recepcion.norte@boxcontrol.com` | `Recep123*` |
+| Administrador | `admin@boxcontrol.com` | `Admin123*` |
 
 > Los vencimientos se calculan respecto a la fecha en que se ejecutó el seed. Antes de una demostración ejecuta `npm run seed` en `backend` para que "vence mañana" y "vence en 2 días" vuelvan a ser ciertos.
 
